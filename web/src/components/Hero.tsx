@@ -1,52 +1,36 @@
 "use client";
 
-import { useAccount } from "wagmi";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { GeistMono } from "geist/font/mono";
 import GradientASCII from "./GradientASCII";
-import { Button } from "@/components/ui/Button";
+import { AnimatedHero } from "@/components/ui/animated-hero";
 
-// The hero top is near-white and the bottom near-black, so the copy sits in the lower half over a scrim.
-const FALLBACK_BACKGROUND = "linear-gradient(to bottom, #1e3fd8, #050816)";
-const SCRIM_BACKGROUND = "linear-gradient(to top, #050816 0%, rgba(5,8,22,0.85) 45%, rgba(5,8,22,0) 100%)";
+// The hero top is near-white and the bottom near-black, so the copy sits over a scrim.
+// The ASCII field fades out downward into the site backdrop, and a soft radial scrim keeps the copy legible.
+const ASCII_MASK = "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, #000 25%, #000 40%, transparent 90%)";
+const SCRIM_BACKGROUND = "radial-gradient(ellipse 60% 55% at 50% 58%, rgba(5,8,22,0.82) 0%, rgba(5,8,22,0.45) 55%, rgba(5,8,22,0) 100%)";
 
+// -mt-16 pulls the hero up behind the fixed, transparent header (the layout's 64px spacer).
 export function Hero() {
-  const { isConnected } = useAccount();
-
   return (
-    <section className="relative h-[600px] w-full overflow-hidden" style={{ background: FALLBACK_BACKGROUND }}>
+    <section className="relative -mt-16 flex min-h-dvh w-full items-center overflow-hidden">
+      {/* GradientASCII fills its parent, so it gets an absolute box the size of the (content-height) hero. */}
+      <div aria-hidden="true" className="absolute inset-0 opacity-60" style={{ WebkitMaskImage: ASCII_MASK, maskImage: ASCII_MASK }}>
       <GradientASCII
-        colors={["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"]}
+        colors={["#050a26", "#132a8f", "#1e3fd8", "#2f8fd0"]}
         shape="horizon"
         characters=" =+xX0S8#@"
         cellSize={18}
         density={0.8}
         fontFamily={GeistMono.style.fontFamily}
       />
+      </div>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[360px]"
+        className="pointer-events-none absolute inset-0"
         style={{ background: SCRIM_BACKGROUND }}
       />
-      <div className="absolute inset-x-0 bottom-0">
-        <div className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
-          <h1 className="text-[40px] font-semibold leading-[1.1] text-text">
-            Your bills, encrypted. Insights, for sale.
-          </h1>
-          <p className="mt-4 max-w-[560px] text-base text-brand-tint">
-            Opaquely turns receipts into encrypted datasets. Buyers pay for aggregate insights and never see a single
-            bill.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <Button variant="primary" href="/upload" size="lg">
-              Upload
-            </Button>
-            <Button variant="secondary" href="/marketplace" size="lg">
-              Browse marketplace
-            </Button>
-            {isConnected ? null : <ConnectButton showBalance={false} />}
-          </div>
-        </div>
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-16 pt-28 sm:px-6">
+        <AnimatedHero />
       </div>
     </section>
   );

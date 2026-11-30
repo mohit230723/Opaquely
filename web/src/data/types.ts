@@ -30,12 +30,45 @@ export interface Listing {
 
 export interface Purchase {
   listingId: string;
+  /** The dataset behind the listing: the key for its analytics. */
+  datasetId: string;
   title: string;
   seller: Hex;
   priceWei: bigint;
   txHash: Hex;
   purchasedAt: number;
   hasAccess: boolean;
+}
+
+/**
+ * A dataset's encrypted aggregates after the connected wallet decrypted them (seller, or a buyer with access).
+ * Only these totals are ever decrypted for a buyer; the per-bill ciphertexts stay sealed.
+ */
+export interface DatasetAnalytics {
+  datasetId: string;
+  /** Indexed by category id (lib/categories.ts). */
+  categoryTotalsCents: bigint[];
+  grandTotalCents: bigint;
+  billCount: number;
+  anomalyCount: number;
+  /** A bill above this many cents counts as an anomaly (public contract constant). */
+  anomalyThresholdCents: bigint;
+  /** The Concrete ML insights, once the seller ran the models; null before that. */
+  insights: MlInsights | null;
+}
+
+/** Aggregate results of the encrypted ML run, exactly what DatasetRegistry.setInsights stores. */
+export interface MlInsights {
+  /** Months since January 1970 of the first monthly total. */
+  monthStart: number;
+  /** Six monthly spend totals, oldest first. */
+  monthTotalsCents: bigint[];
+  /** Predicted spend for the month after the last total. */
+  forecastCents: bigint;
+  /** Bills the anomaly model scored at 0.5 or above. */
+  mlAnomalyCount: number;
+  /** Bills per anomaly-score band: 0-0.2, 0.2-0.4, 0.4-0.6, 0.6-0.8, 0.8-1. */
+  scoreBuckets: number[];
 }
 
 export interface SellerStats {
